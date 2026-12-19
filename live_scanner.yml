@@ -1,0 +1,31 @@
+name: Repo 3 - Execution & Gatekeeper
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repo3-execution-scanner
+  cancel-in-progress: false
+
+jobs:
+  run-gatekeeper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Verify Gatekeeper rules
+        run: python gatekeeper.py
