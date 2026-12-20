@@ -1,0 +1,126 @@
+{
+  "schema_version": "repo3_gate_policy_v3_upgrade_a",
+  "updated_utc": "2026-12-20",
+  "description": "Upgrade A (Balanced Core-6): Hard-blocks 5 proven Repo 2 bleeders + EMA13, keeps FX+Gold Pure-5 active by default, gates ETH/USD EMA55 via ALLOW_ETH_EMA55 toggle, enforces uniform 0.50% risk and soft chop/pivot scoring.",
+  "global_guardrails": {
+    "risk_pct_uniform": 0.5,
+    "post_20_trade_unlock_risk_pct": 0.75,
+    "initial_capital_usd": 10000.0,
+    "max_open_trades": 2,
+    "max_cluster_risk_pct": 1.0,
+    "personal_daily_stop_pct": 1.0,
+    "anti_chase_max_r": 0.3,
+    "max_spread_pct_of_sl": 12.0,
+    "limit_pullback_frac": 0.25,
+    "news_blackout_hours": 1.0,
+    "killzone_utc_start": 6,
+    "killzone_utc_end": 19,
+    "ny_rollover_blackout_utc": [
+      21,
+      22
+    ],
+    "signal_cooldown_hours": 6,
+    "max_atr_spike_mult": 2.2,
+    "ema55_max_touch_count": 2,
+    "allow_eth_ema55_default": false
+  },
+  "soft_score_penalties": {
+    "adx_4h_below_18": -10,
+    "opposing_weekly_pivot_under_1_5r": -10,
+    "volume_below_ma20": -8
+  },
+  "pair_strategy_matrix": {
+    "XAU/USD": {
+      "EMA55_RETEST": {
+        "status": "ALLOW",
+        "tier": "CORE_ALPHA_T1",
+        "min_score": 75,
+        "exit_mode": "X2_DEFAULT",
+        "note": "Top edge (+20.80R raw / +18.20R live-friction, 53.8% WR, PF 2.73)."
+      },
+      "FRVP_1H": {
+        "status": "ALLOW",
+        "tier": "CORE_T2",
+        "min_score": 78,
+        "after_ist_hour": 16,
+        "exit_mode": "FIXED_TP_2R",
+        "note": "Strategy 2 Gold FRVP strictly after 4:00 PM IST (NY overlap liquidity)."
+      },
+      "SMC_OB_FVG": {
+        "status": "BLOCK",
+        "tier": "BLEEDER",
+        "note": "Hard blocked (-3.73R raw / -6.12R live-friction, 29.2% WR)."
+      }
+    },
+    "GBP/JPY": {
+      "EMA55_RETEST": {
+        "status": "ALLOW",
+        "tier": "CORE_ALPHA_T1",
+        "min_score": 75,
+        "exit_mode": "X4_ADAPTIVE",
+        "note": "Strong runner (+15.25R raw / +11.91R live-friction, PF 1.69)."
+      },
+      "SMC_OB_FVG": {
+        "status": "BLOCK",
+        "tier": "BLEEDER",
+        "note": "Hard blocked (-6.59R raw / -7.67R live-friction, 16.7% WR)."
+      }
+    },
+    "EUR/USD": {
+      "EMA55_RETEST": {
+        "status": "ALLOW",
+        "tier": "CORE_T2",
+        "min_score": 78,
+        "exit_mode": "X2_DEFAULT",
+        "note": "Clean 1:2R bank (+2.89R raw, 42.9% WR, 2.7R max DD)."
+      },
+      "SMC_OB_FVG": {
+        "status": "ALLOW",
+        "tier": "CORE_T2",
+        "min_score": 78,
+        "exit_mode": "X4_ADAPTIVE",
+        "note": "Balanced SMC edge (+3.68R raw, 40.0% WR)."
+      }
+    },
+    "GBP/USD": {
+      "SMC_OB_FVG": {
+        "status": "ALLOW",
+        "tier": "SNIPER_A_PLUS",
+        "min_score": 82,
+        "exit_mode": "X2_DEFAULT",
+        "note": "High-WR sniper (+9.69R, 53.8% WR, N=13 \u2014 keep A+ threshold >= 82)."
+      },
+      "EMA55_RETEST": {
+        "status": "QUARANTINE",
+        "tier": "TOXIC",
+        "note": "Permanent quarantine (-18.82R raw / -20.74R live, 8.3% WR, t=-5.35)."
+      }
+    },
+    "ETH/USD": {
+      "EMA55_RETEST": {
+        "status": "TOGGLE_ETH",
+        "tier": "OPTIONAL_RUNNER",
+        "min_score": 82,
+        "exit_mode": "X4_ADAPTIVE",
+        "note": "Enabled only when ALLOW_ETH_EMA55=true AND broker spread <= 12% of SL."
+      },
+      "SMC_OB_FVG": {
+        "status": "BLOCK",
+        "tier": "BLEEDER",
+        "note": "Hard blocked (-2.56R raw / -5.26R live-friction)."
+      }
+    },
+    "USD/JPY": {
+      "EMA55_RETEST": {
+        "status": "BLOCK",
+        "tier": "BLEEDER",
+        "note": "Hard blocked (net negative after friction + 0/5 Nov live losses)."
+      },
+      "SMC_OB_FVG": {
+        "status": "BENCH",
+        "tier": "LOW_SAMPLE",
+        "note": "Benched (N=10 too small; re-evaluate only after 20-trade live audit)."
+      }
+    }
+  }
+}

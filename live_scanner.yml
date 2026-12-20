@@ -1,0 +1,56 @@
+name: Repo 3 — Demon Vanitas Execution & Gatekeeper (v3)
+
+on:
+  schedule:
+    - cron: '2 6-19 * * 1-5'
+    - cron: '2 */6 * * 0,6'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: repo3-scanner-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  live-scanner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Repo 3 Execution & Gatekeeper Scanner
+        env:
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # Optional Read-Only Repo 4 Sync (enforces live cluster/max-trades/cooldown checks)
+          REPO4_GITHUB_REPO: ${{ secrets.REPO4_GITHUB_REPO }}
+          REPO4_READ_TOKEN: ${{ secrets.REPO4_READ_TOKEN }}
+          # Upgrade A Balanced Core-6 Settings
+          ALLOW_ETH_EMA55: "false"
+          ACCOUNT_CAPITAL_USD: "10000"
+        run: python Demon_Vanitas_Scanner.py
+
+      - name: Commit deduplication signal cache
+        run: |
+          mkdir -p state
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/signal_cache.json
+          if ! git diff --staged --quiet; then
+            git commit -m "Repo 3 signal dedupe cache update"
+            git pull --rebase origin "${{ github.ref_name }}"
+            git push origin "${{ github.ref_name }}"
+          fi
