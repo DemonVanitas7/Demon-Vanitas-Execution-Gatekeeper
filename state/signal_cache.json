@@ -3,5 +3,10 @@
     "last_sig_key": "GBP/USD|SMC_OB_FVG|SELL|2026-12-23T09:00:00Z",
     "alerted_utc": "2026-12-23T10:44:30Z",
     "verdict": "EXECUTE"
+  },
+  "XAU/USD": {
+    "last_sig_key": "XAU/USD|EMA55_RETEST|SELL|2026-12-31T08:00:00Z",
+    "alerted_utc": "2026-12-31T09:47:10Z",
+    "verdict": "EXECUTE"
   }
 }
