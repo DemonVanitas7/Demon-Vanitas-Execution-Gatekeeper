@@ -8,5 +8,10 @@
     "last_sig_key": "XAU/USD|EMA55_RETEST|SELL|2026-12-31T08:00:00Z",
     "alerted_utc": "2026-12-31T09:47:10Z",
     "verdict": "EXECUTE"
+  },
+  "GBP/JPY": {
+    "last_sig_key": "GBP/JPY|EMA55_RETEST|SELL|2026-12-31T10:00:00Z",
+    "alerted_utc": "2026-12-31T11:40:34Z",
+    "verdict": "EXECUTE"
   }
 }
